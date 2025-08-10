@@ -8,6 +8,9 @@ if [[ -n "$REBUILD" ]] || [[ ! -f .config ]]; then
 	mak defconfig
 fi
 
+# Grab vng base config which we can then build upon so this works with both.
+vng --kconfig
+
 # It isn't always useful to have extra version info :)
 kdisable localversion_auto
 
@@ -92,7 +95,14 @@ kenable ftrace_syscalls dynamic_ftrace
 # Fault injection stuff.
 kenable fault_injection fault_injection_configfs fault_injection_debug_fs failslab
 
+# debugfs for ptdump stuff.
+kenable ptdump_debugfs
+
+# Explicitly enable ext4, which oddly vng kconfig seems to disable.
+kenable ext4_fs
+
 make olddefconfig
+
 # We don't need modules.
 make mod2noconfig || true
 
